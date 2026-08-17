@@ -8,3 +8,4 @@ psycopg==3.3.4
 psycopg-binary==3.3.4
 python-dotenv==1.2.3
 django-filter==26.1
+Pillow==12.3.0
