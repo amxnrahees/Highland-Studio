@@ -6,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 COPY requirements/ requirements/
-ARG REQUIREMENTS_FILE=requirements/prod.txt
+ARG REQUIREMENTS_FILE=requirements/dev.txt
 RUN pip install --no-cache-dir -r ${REQUIREMENTS_FILE}
 
 COPY . .
