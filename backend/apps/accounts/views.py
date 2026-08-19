@@ -12,6 +12,7 @@ from common.constants.accounts import REFRESH_TOKEN_COOKIE_NAME
 from .emails import send_verification_email
 from .models import User
 from .serializers import (
+    ChangePasswordSerializer,
     CookieTokenRefreshSerializer,
     CurrentUserSerializer,
     LoginSerializer,
@@ -196,3 +197,21 @@ class CurrentUserView(APIView):
         serializer = CurrentUserSerializer(request.user)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class ChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        serializer.save()
+
+        return Response(
+            {"detail": ("Password changed successfully.")}, status=status.HTTP_200_OK
+        )
