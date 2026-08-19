@@ -97,3 +97,16 @@ class CookieTokenRefreshSerializer(TokenRefreshSerializer):
         data["refresh"] = refresh_token
 
         return super().to_internal_value(data)
+
+
+class CurrentUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "email",
+            "first_name",
+            "last_name",
+            "is_email_verified",
+        ]
+        read_only_fields = fields
