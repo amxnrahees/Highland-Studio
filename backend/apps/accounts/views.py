@@ -4,6 +4,7 @@ from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
 
 from common.constants.accounts import REFRESH_TOKEN_COOKIE_NAME
 
@@ -123,7 +124,13 @@ class TokenRefreshView(APIView):
             context={"request": request},
         )
 
-        serializer.is_valid(raise_exception=True)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except TokenError:
+            return Response(
+                {"detail": "Token is invalid."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
 
         response = Response(
             {"access": serializer.validated_data["access"]},
