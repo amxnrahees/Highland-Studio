@@ -10,6 +10,7 @@ from common.constants.accounts import REFRESH_TOKEN_COOKIE_NAME
 from .emails import send_verification_email
 from .models import User
 from .serializers import (
+    CookieTokenRefreshSerializer,
     LoginSerializer,
     RegisterSerializer,
     ResendVerificationSerializer,
@@ -109,5 +110,38 @@ class LoginView(APIView):
             samesite=settings.AUTH_REFRESH_COOKIE_SAMESITE,
             max_age=settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds(),
         )
+
+        return response
+
+
+class TokenRefreshView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = CookieTokenRefreshSerializer(
+            data={},
+            context={"request": request},
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        response = Response(
+            {"access": serializer.validated_data["access"]},
+            status=status.HTTP_200_OK,
+        )
+
+        if "refresh" in serializer.validated_data:
+            refresh_token = serializer.validated_data["refresh"]
+
+            response.set_cookie(
+                key=REFRESH_TOKEN_COOKIE_NAME,
+                value=refresh_token,
+                httponly=settings.AUTH_REFRESH_COOKIE_HTTP_ONLY,
+                secure=settings.AUTH_REFRESH_COOKIE_SECURE,
+                samesite=settings.AUTH_REFRESH_COOKIE_SAMESITE,
+                max_age=int(
+                    settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds()
+                ),
+            )
 
         return response

@@ -1,6 +1,9 @@
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+
+from common.constants.accounts import REFRESH_TOKEN_COOKIE_NAME
 
 from .models import User
 
@@ -80,3 +83,15 @@ class LoginSerializer(serializers.Serializer):
         attrs["user"] = user
 
         return attrs
+
+
+class CookieTokenRefreshSerializer(TokenRefreshSerializer):
+    def validate(self, attrs):
+        refresh_token = self.context["request"].COOKIES.get(REFRESH_TOKEN_COOKIE_NAME)
+
+        if not refresh_token:
+            raise serializers.ValidationError({"detail": "Refresh token is required."})
+
+        attrs["refresh"] = refresh_token
+
+        return super().validate(attrs)
