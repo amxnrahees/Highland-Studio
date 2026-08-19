@@ -33,17 +33,19 @@ def verify_email_verification_token(
     return data["user_id"]
 
 
-def create_password_reset_token(user_id) -> str:
+def create_password_reset_token(user) -> str:
     return signing.dumps(
-        {"user_id": str(user_id)},
+        {
+            "user_id": str(user.id),
+            "password": user.password,
+        },
         salt=PASSWORD_RESET_SALT,
     )
 
 
-def verify_password_reset_token(token: str) -> str:
-    data = signing.loads(
+def verify_password_reset_token(token: str) -> dict:
+    return signing.loads(
         token,
         salt=PASSWORD_RESET_SALT,
         max_age=settings.PASSWORD_RESET_TOKEN_MAX_AGE,
     )
-    return data["user_id"]

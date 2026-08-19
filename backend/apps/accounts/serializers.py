@@ -162,17 +162,13 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     new_password_confirm = serializers.CharField(write_only=True, trim_whitespace=False)
 
     def validate(self, attrs):
-        token = attrs["token"]
-        new_password = attrs["new_password"]
-        new_password_confirm = attrs["new_password_confirm"]
-
-        if new_password != new_password_confirm:
+        if attrs["new_password"] != attrs["new_password_confirm"]:
             raise serializers.ValidationError(
                 {"new_password_confirm": "New passwords do not match."}
             )
 
         try:
-            user_id = verify_password_reset_token(token)
+            token_data = verify_password_reset_token(attrs["token"])
         except signing.SignatureExpired as err:
             raise serializers.ValidationError(
                 {"token": "Password reset token has expired."}
@@ -183,13 +179,21 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
             ) from err
 
         try:
-            user = User.objects.get(id=user_id, is_active=True)
+            user = User.objects.get(id=token_data["user_id"], is_active=True)
         except User.DoesNotExist as err:
             raise serializers.ValidationError(
                 {"token": "Invalid password reset token."}
             ) from err
 
-        validate_password(new_password, user=user)
+        if token_data["password"] != user.password:
+            raise serializers.ValidationError(
+                {"token": "Invalid password reset token."}
+            )
+
+        validate_password(
+            attrs["new_password"],
+            user=user,
+        )
 
         attrs["user"] = user
 

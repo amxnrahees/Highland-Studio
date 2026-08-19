@@ -19,7 +19,7 @@ def send_verification_email(user: User) -> None:
 
 
 def send_reset_password_email(user: User) -> None:
-    token = create_password_reset_token(user.pk)
+    token = create_password_reset_token(user)
     reset_password_url = f"{settings.FRONTEND_URL}/reset-password?token={token}"
     send_mail(
         subject="Reset your password",
