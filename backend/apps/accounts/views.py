@@ -5,6 +5,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from common.constants.accounts import REFRESH_TOKEN_COOKIE_NAME
 
@@ -150,5 +151,38 @@ class TokenRefreshView(APIView):
                     settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds()
                 ),
             )
+
+        return response
+
+
+class LogoutView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        refresh_token = request.COOKIES.get(REFRESH_TOKEN_COOKIE_NAME)
+
+        response = Response(
+            {"detail": "Logged out successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+        if not refresh_token:
+            response.delete_cookie(
+                key=REFRESH_TOKEN_COOKIE_NAME,
+                samesite=settings.AUTH_REFRESH_COOKIE_SAMESITE,
+            )
+            return response
+
+        try:
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+
+        except TokenError:
+            pass
+
+        response.delete_cookie(
+            key=REFRESH_TOKEN_COOKIE_NAME,
+            samesite=settings.AUTH_REFRESH_COOKIE_SAMESITE,
+        )
 
         return response
