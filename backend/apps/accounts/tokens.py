@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core import signing
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -23,11 +24,10 @@ def create_email_verification_token(user_id: int) -> str:
 
 def verify_email_verification_token(
     token: str,
-    max_age: int = 60 * 60 * 24,
-) -> int:
+) -> str:
     data = signing.loads(
         token,
         salt=EMAIL_VERIFICATION_SALT,
-        max_age=max_age,
+        max_age=settings.EMAIL_VERIFICATION_TOKEN_MAX_AGE,
     )
-    return int(data["user_id"])
+    return data["user_id"]

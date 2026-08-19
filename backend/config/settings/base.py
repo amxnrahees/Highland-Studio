@@ -159,6 +159,9 @@ SIMPLE_JWT = {
     "SLIDING_TOKEN_REFRESH_SERIALIZER": "rest_framework_simplejwt.serializers.TokenRefreshSlidingSerializer",
 }
 
+# EMAIL VERIFICATION TOKEN
+EMAIL_VERIFICATION_TOKEN_MAX_AGE = 60 * 60 * 24
+
 # CORS SETTINGS
 
 CORS_ALLOWED_ORIGINS = [
