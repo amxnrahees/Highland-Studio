@@ -86,12 +86,14 @@ class LoginSerializer(serializers.Serializer):
 
 
 class CookieTokenRefreshSerializer(TokenRefreshSerializer):
-    def validate(self, attrs):
-        refresh_token = self.context["request"].COOKIES.get(REFRESH_TOKEN_COOKIE_NAME)
+    def to_internal_value(self, data):
+        request = self.context["request"]
+        refresh_token = request.COOKIES.get(REFRESH_TOKEN_COOKIE_NAME)
 
         if not refresh_token:
             raise serializers.ValidationError({"detail": "Refresh token is required."})
 
-        attrs["refresh"] = refresh_token
+        data = data.copy()
+        data["refresh"] = refresh_token
 
-        return super().validate(attrs)
+        return super().to_internal_value(data)
