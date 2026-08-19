@@ -1,13 +1,20 @@
+from django.conf import settings
 from django.core import signing
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from common.constants.accounts import REFRESH_TOKEN_COOKIE_NAME
+
 from .emails import send_verification_email
 from .models import User
-from .serializers import RegisterSerializer, ResendVerificationSerializer
-from .tokens import verify_email_verification_token
+from .serializers import (
+    LoginSerializer,
+    RegisterSerializer,
+    ResendVerificationSerializer,
+)
+from .tokens import create_token_pair, verify_email_verification_token
 
 
 class RegisterView(generics.CreateAPIView):
@@ -77,3 +84,30 @@ class ResendVerificationView(APIView):
                 )
             }
         )
+
+
+class LoginView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+
+        user = serializer.validated_data["user"]
+        access_token, refresh_token = create_token_pair(user)
+
+        response = Response(
+            {"access": access_token},
+            status=status.HTTP_200_OK,
+        )
+
+        response.set_cookie(
+            key=REFRESH_TOKEN_COOKIE_NAME,
+            value=refresh_token,
+            httponly=settings.AUTH_REFRESH_COOKIE_HTTP_ONLY,
+            secure=settings.AUTH_REFRESH_COOKIE_SECURE,
+            samesite=settings.AUTH_REFRESH_COOKIE_SAMESITE,
+            max_age=settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds(),
+        )
+
+        return response
