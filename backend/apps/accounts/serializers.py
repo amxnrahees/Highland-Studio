@@ -1,11 +1,13 @@
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
+from django.core import signing
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 
 from common.constants.accounts import REFRESH_TOKEN_COOKIE_NAME
 
 from .models import User
+from .tokens import verify_password_reset_token
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -141,6 +143,60 @@ class ChangePasswordSerializer(serializers.Serializer):
 
     def save(self, **kwargs):
         user = self.context["request"].user
+        user.set_password(self.validated_data["new_password"])
+        user.save(update_fields=["password"])
+
+        return user
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    token = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    new_password_confirm = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate(self, attrs):
+        token = attrs["token"]
+        new_password = attrs["new_password"]
+        new_password_confirm = attrs["new_password_confirm"]
+
+        if new_password != new_password_confirm:
+            raise serializers.ValidationError(
+                {"new_password_confirm": "New passwords do not match."}
+            )
+
+        try:
+            user_id = verify_password_reset_token(token)
+        except signing.SignatureExpired as err:
+            raise serializers.ValidationError(
+                {"token": "Password reset token has expired."}
+            ) from err
+        except signing.BadSignature as err:
+            raise serializers.ValidationError(
+                {"token": "Invalid password reset token."}
+            ) from err
+
+        try:
+            user = User.objects.get(id=user_id, is_active=True)
+        except User.DoesNotExist as err:
+            raise serializers.ValidationError(
+                {"token": "Invalid password reset token."}
+            ) from err
+
+        validate_password(new_password, user=user)
+
+        attrs["user"] = user
+
+        return attrs
+
+    def save(self, **kwargs):
+        user = self.validated_data["user"]
         user.set_password(self.validated_data["new_password"])
         user.save(update_fields=["password"])
 

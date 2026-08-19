@@ -9,17 +9,22 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from common.constants.accounts import REFRESH_TOKEN_COOKIE_NAME
 
-from .emails import send_verification_email
+from .emails import send_reset_password_email, send_verification_email
 from .models import User
 from .serializers import (
     ChangePasswordSerializer,
     CookieTokenRefreshSerializer,
     CurrentUserSerializer,
     LoginSerializer,
+    PasswordResetConfirmSerializer,
+    PasswordResetRequestSerializer,
     RegisterSerializer,
     ResendVerificationSerializer,
 )
-from .tokens import create_token_pair, verify_email_verification_token
+from .tokens import (
+    create_token_pair,
+    verify_email_verification_token,
+)
 
 
 class RegisterView(generics.CreateAPIView):
@@ -214,4 +219,42 @@ class ChangePasswordView(APIView):
 
         return Response(
             {"detail": ("Password changed successfully.")}, status=status.HTTP_200_OK
+        )
+
+
+class PasswordResetRequestView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        email = serializer.validated_data["email"]
+
+        user = User.objects.filter(email=email, is_active=True).first()
+
+        if user:
+            send_reset_password_email(user)
+
+        return Response(
+            {
+                "detail": (
+                    "If an account exists with this email, "
+                    "password reset instructions have been sent."
+                )
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"detail": "Password reset successfully."}, status=status.HTTP_200_OK
         )

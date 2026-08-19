@@ -2,9 +2,9 @@ from django.conf import settings
 from django.core import signing
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .models import User
+from common.constants.accounts import EMAIL_VERIFICATION_SALT, PASSWORD_RESET_SALT
 
-EMAIL_VERIFICATION_SALT = "accounts.email-verification"
+from .models import User
 
 
 def create_token_pair(user: User) -> tuple[str, str]:
@@ -29,5 +29,21 @@ def verify_email_verification_token(
         token,
         salt=EMAIL_VERIFICATION_SALT,
         max_age=settings.EMAIL_VERIFICATION_TOKEN_MAX_AGE,
+    )
+    return data["user_id"]
+
+
+def create_password_reset_token(user_id) -> str:
+    return signing.dumps(
+        {"user_id": str(user_id)},
+        salt=PASSWORD_RESET_SALT,
+    )
+
+
+def verify_password_reset_token(token: str) -> str:
+    data = signing.loads(
+        token,
+        salt=PASSWORD_RESET_SALT,
+        max_age=settings.PASSWORD_RESET_TOKEN_MAX_AGE,
     )
     return data["user_id"]
