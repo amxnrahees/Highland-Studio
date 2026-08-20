@@ -121,6 +121,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
 # JWT SETTINGS
@@ -176,3 +177,13 @@ CORS_ALLOW_CREDENTIALS = True
 AUTH_REFRESH_COOKIE_NAME = "refresh_token"
 AUTH_REFRESH_COOKIE_HTTP_ONLY = True
 AUTH_REFRESH_COOKIE_SAMESITE = "Lax"
+
+
+# SPECTACULAR
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Highland Studio ",
+    "DESCRIPTION": "API for the fashion marketplace platform.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+}
