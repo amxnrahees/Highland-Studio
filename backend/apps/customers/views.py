@@ -1,6 +1,5 @@
 from django.db import transaction
 from rest_framework import status
-from rest_framework.exceptions import PermissionDenied
 from rest_framework.generics import (
     ListCreateAPIView,
     RetrieveUpdateAPIView,
@@ -20,9 +19,6 @@ class CustomerProfileView(RetrieveUpdateAPIView):
     serializer_class = CustomerProfileSerializer
 
     def get_object(self) -> CustomerProfile:
-        if self.request.user.is_staff:
-            raise PermissionDenied("Staff users do not have a customer profile.")
-
         return self.request.user.customer_profile
 
 

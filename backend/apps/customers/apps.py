@@ -5,4 +5,4 @@ class CustomersConfig(AppConfig):
     name = "apps.customers"
 
     def ready(self):
-        pass
+        from . import signals  # noqa: F401
