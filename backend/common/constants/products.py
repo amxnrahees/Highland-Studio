@@ -1,0 +1,2 @@
+CATEGORY_TREE_CACHE_KEY = "catalog:category_tree:v1"
+CATEGORY_TREE_CACHE_TTL = 60 * 30
