@@ -1,2 +1,5 @@
 CATEGORY_TREE_CACHE_KEY = "catalog:category_tree:v1"
 CATEGORY_TREE_CACHE_TTL = 60 * 30
+
+BRAND_LIST_CACHE_KEY = "catalog:brand_list:v1"
+BRAND_LIST_CACHE_TTL = 60 * 30
